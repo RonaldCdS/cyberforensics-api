@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  # Serviço do Banco de Dados
+  db:
+    image: postgres:15-alpine
+    container_name: cyberforensics_db
+    restart: always
+    environment:
+      POSTGRES_USER: perito_user
+      POSTGRES_PASSWORD: perito_password
+      POSTGRES_DB: cyberforensics_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Serviço da nossa API FastAPI
+  api:
+    build: .
+    container_name: cyberforensics_api
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    environment:
+      - DATABASE_URL=postgresql://perito_user:perito_password@db:5432/cyberforensics_dev
+      - SECRET_KEY=sua_chave_secreta_super_segura_para_o_mercado_financeiro_e_policial
+      - PORT=8000
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
